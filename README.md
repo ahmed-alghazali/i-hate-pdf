@@ -29,7 +29,10 @@ That's it. There is nothing to install.
 | Split | Extract page ranges, split every N pages, or export each page |
 | Organize | Reorder, rotate, delete and export pages with drag and drop |
 | Compress | Shrink PDFs by rebuilding pages as images (quality slider) |
-| Sign | Draw, type, or upload a signature and place it on pages |
+| Edit PDF | Click any line to change its text, add new text anywhere (English or Arabic), white-out content, optionally flatten edited pages |
+| PDF to Word | Turn a PDF into an editable Word .docx (paragraphs, headings, bold/italic, Arabic right-to-left) |
+| Word to PDF | Preview a .docx and download it as a PDF in one click, or print / save as PDF for selectable text |
+| Sign | Draw, type, or upload a signature and place it on pages. Save your signature once and sign one or many PDFs with a single click |
 | Redact | Permanently black out sensitive content (pages are flattened so text cannot be recovered) |
 | Images to PDF | Turn JPG and PNG images into one PDF |
 | PDF to images | Export pages as PNG or JPG and download as a ZIP |
@@ -46,6 +49,10 @@ Available in English and Arabic (full right-to-left layout). Light and dark them
 | Sign | Redact |
 |---|---|
 | ![Sign](docs/screenshots/04-sign.png) | ![Redact](docs/screenshots/05-redact.png) |
+
+| Edit PDF | Word to PDF |
+|---|---|
+| ![Edit PDF](docs/screenshots/07-edit.png) | ![Word to PDF](docs/screenshots/08-word-to-pdf.png) |
 
 | Arabic (right-to-left) |
 |---|
@@ -87,14 +94,18 @@ Then open the draft on the Releases page, check the notes, and publish.
 
 ## Built with
 
-React, TypeScript, Vite, Tailwind CSS, [pdf-lib](https://pdf-lib.js.org/), [PDF.js](https://mozilla.github.io/pdf.js/), dnd-kit, fflate, Zustand, i18next, Vitest and Playwright.
+React, TypeScript, Vite, Tailwind CSS, [pdf-lib](https://pdf-lib.js.org/), [PDF.js](https://mozilla.github.io/pdf.js/), dnd-kit, fflate, [docx](https://docx.js.org/), [mammoth](https://github.com/mwilliamson/mammoth.js), Zustand, i18next, Vitest and Playwright.
 
 ## Limitations
 
 - Password-protected PDFs cannot be opened or created yet.
 - Compress and Redact rebuild pages as images, so text in those pages is no longer selectable/searchable. This is intentional for redaction (it makes removal permanent).
+- Edit PDF redraws changed lines with a standard font (Helvetica, Times or Courier), so they may look slightly different from the original font. Arabic and other non-Latin text is placed as a high-resolution image. Unless you tick "Flatten edited pages", the original text remains in the file under a white box.
+- PDF to Word rebuilds paragraphs from the text on each page. Tables, columns and exact positioning are not reproduced; scanned pages become images (no OCR).
+- Word to PDF supports .docx only (not the old .doc). Its one-click download saves pages as images; use "Print / Save as PDF" for selectable text. Layout is close to Word but not identical (headers, footers and exact spacing may differ).
+- The saved signature is kept in this browser's local storage on your computer. Clearing site data, or opening the file in another browser, forgets it.
 - Very large files can be slow or memory-heavy depending on your device.
-- The built single-file app is large (~4 MB, ~1.9 MB gzipped) because the PDF engine and fonts are bundled for offline use.
+- The built single-file app is large (~4.5 MB, ~2.1 MB gzipped) because the PDF engine and fonts are bundled for offline use.
 - Tested in Chromium-based browsers (Chrome, Edge). Opening the file directly (`file://`) is supported; the PDF engine runs in an inline classic Web Worker so no server is needed.
 
 ## Roadmap

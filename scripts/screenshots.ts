@@ -95,6 +95,24 @@ async function main() {
   }
   await shot(page, "05-redact.png");
 
+  // Edit PDF: change a line in place and add a new note
+  await page.getByRole("button", { name: "Edit PDF", exact: true }).first().click();
+  await page.locator('input[type="file"][accept*="pdf"]').first().setInputFiles(path.join(samples, "invoice.pdf"));
+  await page.getByRole("img", { name: "Page 1" }).waitFor({ timeout: 30000 });
+  await page.getByRole("button", { name: "Edit line: Bill to: Alex Morgan" }).click();
+  await page.getByRole("textbox", { name: "Text" }).fill("Bill to: Jordan Lee");
+  await page.getByRole("textbox", { name: "Text" }).press("Enter");
+  await page.getByRole("button", { name: "Edit line: Total: $99.00" }).click();
+  await page.getByRole("textbox", { name: "Text" }).fill("Total: $120.00");
+  await shot(page, "07-edit.png");
+  await page.getByRole("textbox", { name: "Text" }).press("Enter");
+
+  // Word to PDF preview
+  await page.getByRole("button", { name: "Word to PDF", exact: true }).first().click();
+  await page.locator('input[type="file"][accept*="docx"]').first().setInputFiles(path.join(samples, "proposal.docx"));
+  await page.frameLocator("iframe[title='Document preview']").getByRole("heading", { name: "Project proposal" }).waitFor({ timeout: 30000 });
+  await shot(page, "08-word-to-pdf.png");
+
   // Arabic RTL (optional)
   await page.getByRole("button", { name: "Home", exact: true }).first().click().catch(()=>{});
   // switch language
