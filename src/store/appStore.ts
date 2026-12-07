@@ -7,6 +7,7 @@ export type ToolId =
   | "split"
   | "images-to-pdf"
   | "pdf-to-images"
+  | "pdf-to-word"
   | "compress"
   | "sign"
   | "redact"

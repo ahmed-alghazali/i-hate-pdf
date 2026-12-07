@@ -1,4 +1,4 @@
-﻿{
+{
   "app": {
     "name": "I Hate PDF",
     "tagline": "Every PDF job, done privately on your own computer.",
@@ -24,6 +24,7 @@
     "split": "Split",
     "imagesToPdf": "Images to PDF",
     "pdfToImages": "PDF to images",
+    "pdfToWord": "PDF to Word",
     "compress": "Compress",
     "sign": "Sign",
     "redact": "Redact",
@@ -35,6 +36,7 @@
     "split": "Extract pages or split into multiple files.",
     "imagesToPdf": "Turn JPG and PNG images into a PDF.",
     "pdfToImages": "Export PDF pages as images in a ZIP.",
+    "pdfToWord": "Turn a PDF into an editable Word document.",
     "compress": "Shrink a PDF by rebuilding pages as images.",
     "sign": "Draw or upload a signature and place it on pages.",
     "redact": "Permanently black out sensitive content.",

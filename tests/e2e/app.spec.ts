@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import path from "node:path";
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
+import { unzipSync, strFromU8 } from "fflate";
 
 const dist = path.resolve("dist/index.html");
 const samples = path.resolve("sample-data");
@@ -172,4 +173,18 @@ test("saved signature is remembered and signs several PDFs in one click", async 
   // Forget removes it.
   await page.getByRole("button", { name: "Forget" }).click();
   await expect(page.getByRole("heading", { name: "Save your signature once" })).toBeVisible();
+});
+
+test("PDF to Word produces an editable .docx with the document text", async ({ page }) => {
+  await page.goto(fileUrl());
+  await page.getByRole("button", { name: "PDF to Word", exact: true }).first().click();
+  const input = page.locator("input[type=\"file\"][accept*=\"pdf\"]").first();
+  const [download] = await Promise.all([page.waitForEvent("download"), input.setInputFiles(path.join(samples, "report.pdf"))]);
+  expect(download.suggestedFilename()).toBe("report.docx");
+  const savePath = path.resolve("test-results", "report.docx");
+  await download.saveAs(savePath);
+  const xml = strFromU8(unzipSync(new Uint8Array(await fs.promises.readFile(savePath)))["word/document.xml"]);
+  expect(xml).toContain("Quarterly report");
+  expect(xml).toContain("Section 6");
+  await expect(page.getByText(/6 pages, \d+ paragraphs/)).toBeVisible();
 });
