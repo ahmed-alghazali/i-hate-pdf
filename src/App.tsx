@@ -13,6 +13,7 @@ import {
   FileSearch,
   FileText,
   FileType,
+  PencilLine,
   House,
   Moon,
   Sun,
@@ -27,6 +28,7 @@ import ImagesToPdfTool from "./tools/images-to-pdf/ImagesToPdfTool";
 import PdfToImagesTool from "./tools/pdf-to-images/PdfToImagesTool";
 import PdfToWordTool from "./tools/pdf-to-word/PdfToWordTool";
 import WordToPdfTool from "./tools/word-to-pdf/WordToPdfTool";
+import EditTool from "./tools/edit/EditTool";
 import CompressTool from "./tools/compress/CompressTool";
 import SignTool from "./tools/sign/SignTool";
 import RedactTool from "./tools/redact/RedactTool";
@@ -41,6 +43,7 @@ const TOOLS: { id: ToolId; icon: typeof Files }[] = [
   { id: "pdf-to-images", icon: Images },
   { id: "pdf-to-word", icon: FileText },
   { id: "word-to-pdf", icon: FileType },
+  { id: "edit", icon: PencilLine },
   { id: "compress", icon: Minimize2 },
   { id: "sign", icon: PenTool },
   { id: "redact", icon: EyeOff },
@@ -98,6 +101,7 @@ export default function App() {
       case "pdf-to-images": return <PdfToImagesTool />;
       case "pdf-to-word": return <PdfToWordTool />;
       case "word-to-pdf": return <WordToPdfTool />;
+      case "edit": return <EditTool />;
       case "compress": return <CompressTool />;
       case "sign": return <SignTool />;
       case "redact": return <RedactTool />;

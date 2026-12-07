@@ -9,6 +9,8 @@ export interface TextPiece {
   fontSize: number;
   bold?: boolean;
   italic?: boolean;
+  /** Generic font family, guessed from the PDF font name. */
+  family?: "sans" | "serif" | "mono";
 }
 
 export interface PageLayout {
@@ -33,6 +35,7 @@ export interface Line {
   xMax: number;
   rtl: boolean;
   runs: Run[];
+  family?: "sans" | "serif" | "mono";
 }
 
 export interface Para {
@@ -151,14 +154,16 @@ export function groupLines(items: TextPiece[]): Line[] {
       const ltrChars = (text.match(new RegExp(LTR_CHARS.source, "g")) ?? []).length;
       const rtl = rtlChars > 0 && rtlChars >= ltrChars * 0.5;
       const ordered = orderLine(g, rtl);
-      return {
+      const line: Line = {
         y: median(g.map((p) => p.y)),
         fontSize: median(g.map((p) => p.fontSize)),
         xMin: Math.min(...g.map((p) => p.x)),
         xMax: Math.max(...g.map((p) => p.x + p.width)),
         rtl,
         runs: toRuns(ordered),
-      } satisfies Line;
+        family: g[0].family,
+      };
+      return line;
     })
     .filter((l): l is Line => l !== null);
 }

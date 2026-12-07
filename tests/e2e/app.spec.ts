@@ -224,3 +224,78 @@ test("Word to PDF splits a long document across several A4 pages", async ({ page
   const pdf = await PDFDocument.load(await fs.promises.readFile(await download.path()));
   expect(pdf.getPageCount()).toBeGreaterThanOrEqual(3);
 });
+
+/** Inflated content streams of one page, for checking what was drawn. */
+async function pageContent(bytes: Uint8Array, index: number): Promise<string> {
+  const { unzlibSync } = await import("fflate");
+  const doc = await PDFDocument.load(bytes);
+  const node = doc.getPage(index).node;
+  const contents = node.Contents();
+  const refs: unknown[] = contents && "asArray" in contents ? (contents as unknown as { asArray(): unknown[] }).asArray() : [contents];
+  return refs
+    .map((r) => {
+      const s = (r && typeof r === "object" && "getContents" in r ? r : doc.context.lookup(r as never)) as unknown as { getContents(): Uint8Array; dict: { toString(): string } };
+      const raw = s.getContents();
+      return Buffer.from(/FlateDecode/.test(s.dict.toString()) ? unzlibSync(raw) : raw).toString("latin1");
+    })
+    .join("\n");
+}
+
+function hexOf(text: string) {
+  return Buffer.from(text, "latin1").toString("hex").toUpperCase();
+}
+
+test("Edit PDF replaces a line, adds Arabic text and can flatten the page", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1400 }); // the whole page fits, so every point can be clicked
+  await page.goto(fileUrl());
+  await page.getByRole("button", { name: "Edit PDF", exact: true }).first().click();
+  await page.locator("input[type=\"file\"][accept*=\"pdf\"]").first().setInputFiles(path.join(samples, "invoice.pdf"));
+  await expect(page.getByRole("img", { name: "Page 1" })).toBeVisible();
+
+  // edit an existing line in place
+  await page.getByRole("button", { name: "Edit line: Bill to: Alex Morgan" }).click();
+  const box = page.getByRole("textbox", { name: "Text" });
+  await expect(box).toHaveValue("Bill to: Alex Morgan");
+  await box.fill("Bill to: Jordan Lee");
+  await box.press("Enter");
+  await expect(page.getByTestId("edit-text-item")).toHaveText("Bill to: Jordan Lee");
+
+  // add Arabic text somewhere empty
+  await page.getByRole("button", { name: "Add text" }).click();
+  const surface = page.getByTestId("edit-page");
+  const sb = await surface.boundingBox();
+  if (!sb) throw new Error("no page box");
+  await page.mouse.click(sb.x + sb.width * 0.15, sb.y + sb.height * 0.6);
+  await page.getByRole("textbox", { name: "Text" }).fill("تمت المراجعة");
+  await page.getByRole("textbox", { name: "Text" }).press("Enter");
+
+  // white-out a region
+  await page.getByRole("button", { name: "White-out" }).click();
+  await page.mouse.move(sb.x + sb.width * 0.6, sb.y + sb.height * 0.75);
+  await page.mouse.down();
+  await page.mouse.move(sb.x + sb.width * 0.9, sb.y + sb.height * 0.8);
+  await page.mouse.up();
+  await expect(page.getByTestId("edit-count")).toHaveText("3");
+
+  const save = async () => {
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save & download" }).click()]);
+    expect(download.suggestedFilename()).toBe("invoice-edited.pdf");
+    const p = path.resolve("test-results", `edit-${Date.now()}.pdf`);
+    await fs.promises.mkdir(path.dirname(p), { recursive: true });
+    await download.saveAs(p);
+    return new Uint8Array(await fs.promises.readFile(p));
+  };
+
+  const edited = await save();
+  const content = await pageContent(edited, 0);
+  expect(content).toContain(`<${hexOf("Bill to: Jordan Lee")}>`);
+  expect(content).toMatch(/\/Image-\d+ Do/); // the Arabic text, rendered by the browser
+  expect((content.match(/1 1 1 rg/g) ?? []).length).toBeGreaterThanOrEqual(2); // cover + white-out
+
+  await page.getByRole("checkbox", { name: /Flatten edited pages/ }).check();
+  const flat = await save();
+  const flatContent = await pageContent(flat, 0);
+  expect(flatContent).not.toContain("Tj");
+  expect(flatContent).toMatch(/Do/);
+  expect((await PDFDocument.load(flat)).getPageCount()).toBe(1);
+});

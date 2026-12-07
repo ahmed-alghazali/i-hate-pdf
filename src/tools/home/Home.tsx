@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { toolKey, useAppStore, type ToolId } from "../../store/appStore";
-import { Files, Scissors, LayoutGrid, ImagePlus, Images, Minimize2, PenTool, EyeOff, FileSearch, FileText, FileType, ArrowRight, ArrowLeft } from "lucide-react";
+import { Files, Scissors, LayoutGrid, ImagePlus, Images, Minimize2, PenTool, EyeOff, FileSearch, FileText, FileType, PencilLine, ArrowRight, ArrowLeft } from "lucide-react";
 
 const TOOL_CARDS: { id: ToolId; icon: typeof Files }[] = [
   { id: "merge", icon: Files },
@@ -10,6 +10,7 @@ const TOOL_CARDS: { id: ToolId; icon: typeof Files }[] = [
   { id: "pdf-to-images", icon: Images },
   { id: "pdf-to-word", icon: FileText },
   { id: "word-to-pdf", icon: FileType },
+  { id: "edit", icon: PencilLine },
   { id: "compress", icon: Minimize2 },
   { id: "sign", icon: PenTool },
   { id: "redact", icon: EyeOff },
@@ -38,8 +39,8 @@ export default function Home() {
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-[var(--fg-muted)] sm:text-lg">
               {isAr
-                ? "ادمج، قسّم، رتّب، اضغط، وقّع، واحجب ملفات PDF مباشرة في المتصفح. بدون رفع ملفات. بدون حساب."
-                : "Merge, split, organize, compress, sign, and redact PDFs right in your browser. No uploads. No account."}
+                ? "ادمج، قسّم، عدّل، حوّل إلى Word، وقّع، واحجب ملفات PDF مباشرة في المتصفح. بدون رفع ملفات. بدون حساب."
+                : "Merge, split, edit, convert to Word, sign and redact PDFs right in your browser. No uploads. No account."}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <button
