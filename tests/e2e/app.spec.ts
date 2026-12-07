@@ -1,0 +1,138 @@
+import { test, expect } from "@playwright/test";
+import path from "node:path";
+import fs from "node:fs";
+import { pathToFileURL } from "node:url";
+
+const dist = path.resolve("dist/index.html");
+const samples = path.resolve("sample-data");
+
+function fileUrl() {
+  return pathToFileURL(dist).href;
+}
+
+test.beforeEach(async ({ page: _page }, testInfo) => {
+  void _page;
+  testInfo.setTimeout(120000);
+  if (!fs.existsSync(dist)) throw new Error("dist/index.html missing. Run npm run build first.");
+});
+
+test("merge two PDFs and download result", async ({ page }) => {
+  await page.goto(fileUrl());
+  await page.getByRole("button", { name: "Merge", exact: true }).first().click();
+  const input = page.locator("input[type=\"file\"][accept*=\"pdf\"]").first();
+  await input.setInputFiles([path.join(samples, "invoice.pdf"), path.join(samples, "contract.pdf")]);
+  await expect(page.getByText("2 files", { exact: true })).toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: /Merge 2 files/i }).click(),
+  ]);
+  const suggested = download.suggestedFilename();
+  expect(suggested).toMatch(/merged.*\.pdf/i);
+  const savePath = path.resolve("test-results", suggested);
+  await fs.promises.mkdir(path.dirname(savePath), { recursive: true });
+  await download.saveAs(savePath);
+  const bytes = await fs.promises.readFile(savePath);
+  expect(bytes.length).toBeGreaterThan(1000);
+});
+
+test("organize: delete a page and export", async ({ page }) => {
+  await page.goto(fileUrl());
+  await page.getByRole("button", { name: "Organize", exact: true }).first().click();
+  const input = page.locator("input[type=\"file\"][accept*=\"pdf\"]").first();
+  await input.setInputFiles(path.join(samples, "report.pdf"));
+  await expect(page.getByText("6 pages", { exact: true })).toBeVisible();
+  // Thumbnails must actually render (regression guard for the pdf.js worker under file://).
+  await expect(page.locator("main img[alt^='Page ']")).toHaveCount(6);
+  const deleteButtons = page.getByRole("button", { name: "Delete page" });
+  await expect(deleteButtons.first()).toBeVisible();
+  await deleteButtons.first().click();
+  await expect(page.getByText("5 pages", { exact: true })).toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: /Export PDF/i }).click(),
+  ]);
+  const savePath = path.resolve("test-results", download.suggestedFilename());
+  await fs.promises.mkdir(path.dirname(savePath), { recursive: true });
+  await download.saveAs(savePath);
+  const bytes = await fs.promises.readFile(savePath);
+  expect(bytes.length).toBeGreaterThan(1000);
+});
+
+test("split into ZIP", async ({ page }) => {
+  await page.goto(fileUrl());
+  await page.getByRole("button", { name: "Split", exact: true }).first().click();
+  const input = page.locator("input[type=\"file\"][accept*=\"pdf\"]").first();
+  await input.setInputFiles(path.join(samples, "report.pdf"));
+  await expect(page.getByText("This file has 6 pages.", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Each page" }).click();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: /Split & download/i }).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/\.zip$/i);
+  const savePath = path.resolve("test-results", download.suggestedFilename());
+  await fs.promises.mkdir(path.dirname(savePath), { recursive: true });
+  await download.saveAs(savePath);
+  const bytes = await fs.promises.readFile(savePath);
+  expect(bytes.length).toBeGreaterThan(100);
+});
+
+test("redact and verify text is gone", async ({ page }) => {
+  await page.goto(fileUrl());
+  await page.getByRole("button", { name: "Redact", exact: true }).first().click();
+  const input = page.locator("input[type=\"file\"][accept*=\"pdf\"]").first();
+  await input.setInputFiles(path.join(samples, "contract.pdf"));
+  await expect(page.getByText(/Page 1 of 2/i)).toBeVisible();
+
+  const overlay = page.locator("div.touch-none").first();
+  await expect(overlay.getByRole("img", { name: "Page 1" })).toBeVisible();
+  const box = await overlay.boundingBox();
+  if (!box) throw new Error("No overlay box");
+  await page.mouse.move(box.x + box.width * 0.18, box.y + box.height * 0.30);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.72, box.y + box.height * 0.34);
+  await page.mouse.up();
+  await page.mouse.move(box.x + box.width * 0.18, box.y + box.height * 0.35);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.55, box.y + box.height * 0.39);
+  await page.mouse.up();
+
+  await expect(page.locator("dd").first()).toHaveText("2");
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(overlay.getByRole("img", { name: "Page 2" })).toBeVisible();
+  const box2 = await overlay.boundingBox();
+  if (!box2) throw new Error("No overlay box on page 2");
+  await page.mouse.move(box2.x + box2.width * 0.18, box2.y + box2.height * 0.24);
+  await page.mouse.down();
+  await page.mouse.move(box2.x + box2.width * 0.75, box2.y + box2.height * 0.28);
+  await page.mouse.up();
+  await page.mouse.move(box2.x + box2.width * 0.18, box2.y + box2.height * 0.28);
+  await page.mouse.down();
+  await page.mouse.move(box2.x + box2.width * 0.60, box2.y + box2.height * 0.32);
+  await page.mouse.up();
+
+  await expect(page.locator("dd").first()).toHaveText("4");
+  const downloadPromise = page.waitForEvent("download", { timeout: 60000 });
+  await page.getByRole("button", { name: /Apply redaction & download/i }).click();
+  const download = await downloadPromise;
+  const savePath = path.resolve("test-results", download.suggestedFilename());
+  await fs.promises.mkdir(path.dirname(savePath), { recursive: true });
+  await download.saveAs(savePath);
+  const bytes = await fs.promises.readFile(savePath);
+  const latin = bytes.toString("latin1");
+  expect(latin).not.toContain("alex.morgan@example.com");
+  expect(latin).not.toContain("555-013-2048");
+  expect(latin).not.toContain("alex.backup@example.com");
+  expect(bytes.length).toBeGreaterThan(1000);
+});
+
+test("no external network requests from the built app", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", (req) => {
+    const url = req.url();
+    if (url.startsWith("http://") || url.startsWith("https://")) requests.push(url);
+  });
+  await page.goto(fileUrl());
+  await page.waitForTimeout(1000);
+  expect(requests).toEqual([]);
+});
