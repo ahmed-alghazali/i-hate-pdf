@@ -29,3 +29,6 @@ playwright/.cache
 
 *.tsbuildinfo
 
+
+# Release artifact
+i-hate-pdf.html

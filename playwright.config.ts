@@ -16,6 +16,6 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { browserName: "chromium" } }],
   metadata: {
-    distFile: path.resolve(__dirname, "dist/index.html"),
+    distFile: path.resolve(import.meta.dirname, "dist/index.html"),
   },
 });
