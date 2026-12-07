@@ -1,5 +1,5 @@
-﻿import { useTranslation } from "react-i18next";
-import { useAppStore, type ToolId } from "../../store/appStore";
+import { useTranslation } from "react-i18next";
+import { toolKey, useAppStore, type ToolId } from "../../store/appStore";
 import { Files, Scissors, LayoutGrid, ImagePlus, Images, Minimize2, PenTool, EyeOff, FileSearch, ArrowRight, ArrowLeft } from "lucide-react";
 
 const TOOL_CARDS: { id: ToolId; icon: typeof Files }[] = [
@@ -103,10 +103,10 @@ export default function Home() {
                 <Arrow size={18} className="mt-1 text-[var(--fg-muted)] transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
               </div>
               <h3 className="mt-5 font-display text-xl font-bold tracking-tight text-[var(--fg)]">
-                {t(`tools.${id}`)}
+                {t(`tools.${toolKey(id)}`)}
               </h3>
               <p className="mt-1.5 text-sm leading-6 text-[var(--fg-muted)]">
-                {t(`descriptions.${id}`)}
+                {t(`descriptions.${toolKey(id)}`)}
               </p>
             </button>
           ))}

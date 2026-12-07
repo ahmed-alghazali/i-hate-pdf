@@ -136,3 +136,11 @@ test("no external network requests from the built app", async ({ page }) => {
   await page.waitForTimeout(1000);
   expect(requests).toEqual([]);
 });
+
+test("sidebar shows translated tool names, not raw i18n keys", async ({ page }) => {
+  await page.goto(fileUrl());
+  const nav = page.getByRole("navigation", { name: "Tools" });
+  await expect(nav.getByRole("button", { name: "Images to PDF", exact: true })).toBeVisible();
+  await expect(nav.getByRole("button", { name: "PDF to images", exact: true })).toBeVisible();
+  await expect(page.getByText(/^(tools|descriptions)\./)).toHaveCount(0);
+});

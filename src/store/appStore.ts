@@ -1,4 +1,4 @@
-﻿import { create } from "zustand";
+import { create } from "zustand";
 
 export type ToolId =
   | "home"
@@ -11,6 +11,11 @@ export type ToolId =
   | "sign"
   | "redact"
   | "metadata";
+
+/** Translation key segment for a tool id ("images-to-pdf" -> "imagesToPdf"). */
+export function toolKey(id: ToolId): string {
+  return id.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
+}
 
 export type ThemeMode = "system" | "light" | "dark";
 

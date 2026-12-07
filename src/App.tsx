@@ -1,6 +1,6 @@
-﻿import { useEffect } from "react";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useAppStore, type ToolId } from "./store/appStore";
+import { toolKey, useAppStore, type ToolId } from "./store/appStore";
 import {
   Files,
   Scissors,
@@ -43,7 +43,7 @@ const TOOLS: { id: ToolId; icon: typeof Files }[] = [
 
 function Logo({ onClick }: { onClick: () => void }) {
   return (
-    <button onClick={onClick} className="flex items-center gap-2 text-left" aria-label="I Hate PDF home">
+    <button onClick={onClick} dir="ltr" className="flex items-center gap-2 text-left" aria-label="I Hate PDF home">
       <span className="font-display text-[1.6rem] leading-none font-extrabold tracking-tight text-[var(--fg)]">
         I Hate
       </span>
@@ -124,7 +124,7 @@ export default function App() {
                   aria-current={active ? "page" : undefined}
                 >
                   <Icon size={18} className={active ? "text-[var(--signal)]" : ""} />
-                  <span>{t(`tools.${id}`)}</span>
+                  <span>{t(`tools.${toolKey(id)}`)}</span>
                 </button>
               );
             })}
