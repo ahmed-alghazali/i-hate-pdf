@@ -3,6 +3,8 @@ import path from "node:path";
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
 import { unzipSync, strFromU8 } from "fflate";
+import { Document, Packer, Paragraph } from "docx";
+import { PDFDocument } from "pdf-lib";
 
 const dist = path.resolve("dist/index.html");
 const samples = path.resolve("sample-data");
@@ -187,4 +189,38 @@ test("PDF to Word produces an editable .docx with the document text", async ({ p
   expect(xml).toContain("Quarterly report");
   expect(xml).toContain("Section 6");
   await expect(page.getByText(/6 pages, \d+ paragraphs/)).toBeVisible();
+});
+
+test("Word to PDF previews the document and downloads a rendered PDF", async ({ page }) => {
+  await page.goto(fileUrl());
+  await page.getByRole("button", { name: "Word to PDF", exact: true }).first().click();
+  await page.locator("input[type=\"file\"][accept*=\"docx\"]").first().setInputFiles(path.join(samples, "proposal.docx"));
+  const preview = page.frameLocator("iframe[title='Document preview']");
+  await expect(preview.getByRole("heading", { name: "Project proposal" })).toBeVisible();
+  await expect(preview.getByText("مقترح المشروع")).toBeVisible();
+  // Arabic paragraphs get right-to-left direction automatically
+  const dir = await preview.getByText("يعمل هذا التطبيق").evaluate((el) => getComputedStyle(el).direction);
+  expect(dir).toBe("rtl");
+
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download PDF" }).click()]);
+  expect(download.suggestedFilename()).toBe("proposal.pdf");
+  const savePath = path.resolve("test-results", "proposal.pdf");
+  await download.saveAs(savePath);
+  const bytes = await fs.promises.readFile(savePath);
+  expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
+  // A blank white A4 page compresses to a few tens of KB; real rendered content is much larger.
+  expect(bytes.length).toBeGreaterThan(60_000);
+  await expect(page.getByText("PDF downloaded.")).toBeVisible();
+});
+
+test("Word to PDF splits a long document across several A4 pages", async ({ page }) => {
+  const paras = Array.from({ length: 150 }, (_, i) => new Paragraph(`Paragraph ${i + 1}: offline conversion keeps every line of a long document.`));
+  const buffer = Buffer.from(await Packer.toArrayBuffer(new Document({ sections: [{ children: paras }] })));
+  await page.goto(fileUrl());
+  await page.getByRole("button", { name: "Word to PDF", exact: true }).first().click();
+  await page.locator("input[type=\"file\"][accept*=\"docx\"]").first().setInputFiles({ name: "long.docx", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", buffer });
+  await expect(page.frameLocator("iframe[title='Document preview']").getByText("Paragraph 150:")).toBeAttached();
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download PDF" }).click()]);
+  const pdf = await PDFDocument.load(await fs.promises.readFile(await download.path()));
+  expect(pdf.getPageCount()).toBeGreaterThanOrEqual(3);
 });

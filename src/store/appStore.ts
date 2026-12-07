@@ -8,6 +8,7 @@ export type ToolId =
   | "images-to-pdf"
   | "pdf-to-images"
   | "pdf-to-word"
+  | "word-to-pdf"
   | "compress"
   | "sign"
   | "redact"

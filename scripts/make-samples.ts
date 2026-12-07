@@ -1,6 +1,18 @@
-﻿import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import fs from "node:fs/promises";
 import path from "node:path";
+import {
+  AlignmentType,
+  Document,
+  HeadingLevel,
+  Packer,
+  Paragraph,
+  Table,
+  TableCell,
+  TableRow,
+  TextRun,
+  WidthType,
+} from "docx";
 
 const outDir = path.resolve("sample-data");
 
@@ -135,12 +147,61 @@ async function makeImages() {
   await fs.writeFile(path.join(outDir,"photo-2.png"), png(800,600,250,235,235));
 }
 
+/** Bilingual Word document for the Word to PDF tool (English + Arabic, list, table). */
+async function makeLetterDocx() {
+  const cell = (text: string, bold = false, rtl = false) =>
+    new TableCell({
+      width: { size: 50, type: WidthType.PERCENTAGE },
+      children: [new Paragraph({ bidirectional: rtl, children: [new TextRun({ text, bold, rightToLeft: rtl })] })],
+    });
+  const doc = new Document({
+    creator: "I Hate PDF",
+    sections: [
+      {
+        children: [
+          new Paragraph({ text: "Project proposal", heading: HeadingLevel.HEADING_1 }),
+          new Paragraph({
+            children: [
+              new TextRun("This sample Word document shows how "),
+              new TextRun({ text: "I Hate PDF", bold: true }),
+              new TextRun(" converts headings, "),
+              new TextRun({ text: "formatting", italics: true }),
+              new TextRun(", lists and tables into a PDF, entirely offline."),
+            ],
+          }),
+          new Paragraph({ text: "Deliverables", heading: HeadingLevel.HEADING_2 }),
+          new Paragraph({ text: "Offline PDF toolkit in a single HTML file", bullet: { level: 0 } }),
+          new Paragraph({ text: "English and Arabic interface", bullet: { level: 0 } }),
+          new Paragraph({ text: "No uploads, no accounts", bullet: { level: 0 } }),
+          new Paragraph({ text: "مقترح المشروع", heading: HeadingLevel.HEADING_2, bidirectional: true }),
+          new Paragraph({
+            bidirectional: true,
+            alignment: AlignmentType.START,
+            children: [new TextRun({ text: "يعمل هذا التطبيق بالكامل داخل المتصفح، ولا يتم رفع أي ملف إلى الإنترنت.", rightToLeft: true })],
+          }),
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            rows: [
+              new TableRow({ children: [cell("Item", true), cell("البند", true, true)] }),
+              new TableRow({ children: [cell("Merge and split"), cell("دمج وتقسيم", false, true)] }),
+              new TableRow({ children: [cell("Sign and redact"), cell("توقيع وحجب", false, true)] }),
+            ],
+          }),
+          new Paragraph({ text: "Contact: alex.morgan@example.com" }),
+        ],
+      },
+    ],
+  });
+  await fs.writeFile(path.join(outDir, "proposal.docx"), new Uint8Array(await Packer.toArrayBuffer(doc)));
+}
+
 async function main() {
   await ensureDir();
   await makeInvoice();
   await makeContract();
   await makeReport();
   await makeImages();
+  await makeLetterDocx();
   console.log("Sample files written to sample-data/");
 }
 

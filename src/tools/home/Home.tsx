@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { toolKey, useAppStore, type ToolId } from "../../store/appStore";
-import { Files, Scissors, LayoutGrid, ImagePlus, Images, Minimize2, PenTool, EyeOff, FileSearch, FileText, ArrowRight, ArrowLeft } from "lucide-react";
+import { Files, Scissors, LayoutGrid, ImagePlus, Images, Minimize2, PenTool, EyeOff, FileSearch, FileText, FileType, ArrowRight, ArrowLeft } from "lucide-react";
 
 const TOOL_CARDS: { id: ToolId; icon: typeof Files }[] = [
   { id: "merge", icon: Files },
@@ -9,6 +9,7 @@ const TOOL_CARDS: { id: ToolId; icon: typeof Files }[] = [
   { id: "images-to-pdf", icon: ImagePlus },
   { id: "pdf-to-images", icon: Images },
   { id: "pdf-to-word", icon: FileText },
+  { id: "word-to-pdf", icon: FileType },
   { id: "compress", icon: Minimize2 },
   { id: "sign", icon: PenTool },
   { id: "redact", icon: EyeOff },
