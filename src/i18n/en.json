@@ -1,0 +1,43 @@
+﻿{
+  "app": {
+    "name": "I Hate PDF",
+    "tagline": "Every PDF job, done privately on your own computer.",
+    "privacy": "Your files never leave this computer.",
+    "dropTitle": "Drop a PDF here",
+    "dropSubtitle": "or click to choose a file. Everything stays on your device.",
+    "openFile": "Choose file",
+    "openFiles": "Choose files",
+    "download": "Download",
+    "processing": "Working...",
+    "cancel": "Cancel",
+    "reset": "Start over",
+    "language": "Language",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "tools": {
+    "home": "Home",
+    "merge": "Merge",
+    "organize": "Organize",
+    "split": "Split",
+    "imagesToPdf": "Images to PDF",
+    "pdfToImages": "PDF to images",
+    "compress": "Compress",
+    "sign": "Sign",
+    "redact": "Redact",
+    "metadata": "Clean metadata"
+  },
+  "descriptions": {
+    "merge": "Combine several PDFs into one file.",
+    "organize": "Reorder, rotate, delete, and export pages.",
+    "split": "Extract pages or split into multiple files.",
+    "imagesToPdf": "Turn JPG and PNG images into a PDF.",
+    "pdfToImages": "Export PDF pages as images in a ZIP.",
+    "compress": "Shrink a PDF by rebuilding pages as images.",
+    "sign": "Draw or upload a signature and place it on pages.",
+    "redact": "Permanently black out sensitive content.",
+    "metadata": "View and remove hidden document details."
+  }
+}

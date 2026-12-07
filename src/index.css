@@ -1,0 +1,79 @@
+﻿@import "tailwindcss";
+@import "@fontsource/bricolage-grotesque/700.css";
+@import "@fontsource/bricolage-grotesque/800.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/caveat/600.css";
+
+@theme {
+  --color-paper: #FAFAF7;
+  --color-ink: #16181D;
+  --color-signal: #E5383B;
+  --color-signal-dark: #c92f32;
+  --color-muted: #6B7280;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #F2F2EE;
+  --color-line: #E6E6E1;
+  --color-success: #2A9D6F;
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Caveat", cursive;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #FAFAF7;
+  --fg: #16181D;
+  --fg-muted: #6B7280;
+  --surface: #FFFFFF;
+  --surface-2: #F2F2EE;
+  --line: #E6E6E1;
+  --signal: #E5383B;
+  --signal-dark: #c92f32;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #16181D;
+  --fg: #FAFAF7;
+  --fg-muted: #A1A8B3;
+  --surface: #1F2329;
+  --surface-2: #282D35;
+  --line: #343A44;
+  --signal: #E5383B;
+  --signal-dark: #f05a5d;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+input, select, textarea { font: inherit; color: inherit; }
+
+::selection { background: #E5383B33; color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* utility */
+.font-display { font-family: var(--font-display); }
+.font-hand { font-family: var(--font-hand); }
