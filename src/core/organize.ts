@@ -17,8 +17,7 @@ export async function organizePdf(
   for (let i = 0; i < edits.length; i++) {
     const edit = edits[i];
     const [page] = await out.copyPages(src, [edit.sourceIndex]);
-    const current = page.getRotation().angle;
-    page.setRotation(degrees(current + edit.rotation));
+    page.setRotation(degrees(edit.rotation));
     out.addPage(page);
     onProgress?.(i + 1, total);
   }
