@@ -144,3 +144,32 @@ test("sidebar shows translated tool names, not raw i18n keys", async ({ page }) 
   await expect(nav.getByRole("button", { name: "PDF to images", exact: true })).toBeVisible();
   await expect(page.getByText(/^(tools|descriptions)\./)).toHaveCount(0);
 });
+
+test("saved signature is remembered and signs several PDFs in one click", async ({ page }) => {
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+    "base64",
+  );
+  await page.goto(fileUrl());
+  await page.getByRole("button", { name: "Sign", exact: true }).first().click();
+  await page.getByLabel("Upload signature PNG").setInputFiles({ name: "my-signature.png", mimeType: "image/png", buffer: png });
+  await expect(page.getByRole("heading", { name: "Your saved signature" })).toBeVisible();
+
+  // Reopen the app: the signature must still be there.
+  await page.reload();
+  await page.getByRole("button", { name: "Sign", exact: true }).first().click();
+  await expect(page.getByRole("heading", { name: "Your saved signature" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign instantly" })).toHaveAttribute("aria-pressed", "true");
+
+  const input = page.locator("input[type=\"file\"][accept*=\"pdf\"]").first();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    input.setInputFiles([path.join(samples, "invoice.pdf"), path.join(samples, "contract.pdf")]),
+  ]);
+  expect(download.suggestedFilename()).toBe("signed-pdfs.zip");
+  await expect(page.getByText("Signed 2 files.")).toBeVisible();
+
+  // Forget removes it.
+  await page.getByRole("button", { name: "Forget" }).click();
+  await expect(page.getByRole("heading", { name: "Save your signature once" })).toBeVisible();
+});
