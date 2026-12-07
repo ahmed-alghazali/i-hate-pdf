@@ -1,19 +1,26 @@
-﻿import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
+﻿import { getDocument, PDFWorker } from "pdfjs-dist";
 import type { PDFDocumentProxy } from "pdfjs-dist";
-import PdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?worker&inline";
+// Built as a classic (IIFE) worker and inlined as a blob: module workers loaded
+// from blob: URLs are rejected when the app is opened via file://.
+import PdfWorkerCtor from "pdfjs-dist/build/pdf.worker.min.mjs?worker&inline";
 
-let workerReady = false;
+let sharedWorker: PDFWorker | null = null;
 
-export function ensurePdfWorker() {
-  if (workerReady) return;
-  const worker = new PdfWorker();
-  // pdfjs v4+ accepts a Worker instance via workerPort
-  (GlobalWorkerOptions as unknown as { workerPort: Worker | null }).workerPort = worker as unknown as Worker;
-  workerReady = true;
+/**
+ * One long-lived pdf.js worker for the whole app. It is passed explicitly to
+ * `getDocument`, so destroying a document does NOT tear down the worker that
+ * other concurrent renders (thumbnails, previews) are still using.
+ */
+export function getPdfWorker(): PDFWorker {
+  if (!sharedWorker || sharedWorker.destroyed) {
+    // pdfjs typings declare `port` as null, but a Worker is the documented value.
+    const port = new PdfWorkerCtor() as unknown as null;
+    sharedWorker = new PDFWorker({ port });
+  }
+  return sharedWorker;
 }
 
 export async function loadPdfDocument(data: ArrayBuffer): Promise<PDFDocumentProxy> {
-  ensurePdfWorker();
-  const task = getDocument({ data: data.slice(0), useWorkerFetch: false });
+  const task = getDocument({ data: data.slice(0), useWorkerFetch: false, worker: getPdfWorker() });
   return task.promise;
 }

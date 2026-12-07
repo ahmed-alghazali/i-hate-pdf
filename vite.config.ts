@@ -1,34 +1,36 @@
-﻿import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
-import { viteSingleFile } from 'vite-plugin-singlefile'
-import path from 'node:path'
+﻿import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import { viteSingleFile } from "vite-plugin-singlefile";
+import path from "node:path";
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), viteSingleFile()],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
-  base: './',
+  base: "./",
   build: {
-    target: 'esnext',
+    target: "esnext",
     assetsInlineLimit: 100000000,
     cssCodeSplit: false,
     sourcemap: false,
+    modulePreload: false,
     rollupOptions: {
       output: {
-        inlineDynamicImports: true,
+        codeSplitting: false,
       },
     },
   },
   worker: {
-    format: 'es',
+    // Classic (IIFE) worker: module workers from blob: URLs are blocked under file://.
+    format: "iife",
     rollupOptions: {
       output: {
-        inlineDynamicImports: true,
+        codeSplitting: false,
       },
     },
   },
-})
+});
