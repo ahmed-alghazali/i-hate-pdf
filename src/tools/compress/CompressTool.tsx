@@ -99,7 +99,7 @@ export default function CompressTool() {
                 </div>
                 <input type="range" min={1} max={2.5} step={0.25} value={scale} onChange={(e) => setScale(Number(e.target.value))} className="mt-3 w-full accent-[#E5383B]" />
               </label>
-              <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+              <div className="rounded-xl border border-[#f1caca] bg-[#e5383b0a] px-4 py-3 text-sm text-[var(--fg)] dark:border-[#e5383b]/30 dark:bg-[#e5383b]/10">
                 {isAr ? "تنبيه: سيتم تحويل الصفحات إلى صور. لن يبقى النص قابلاً للتحديد أو النسخ." : "Heads up: pages will become images. Text will no longer be selectable or copyable."}
               </div>
             </div>

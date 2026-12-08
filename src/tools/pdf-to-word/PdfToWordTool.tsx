@@ -58,7 +58,7 @@ export default function PdfToWordTool() {
 
       {result && !busy && (
         <div className="mt-5 flex flex-col gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:flex-row sm:items-center">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-2)] text-[#2b579a]"><FileText size={24} /></div>
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-2)] text-[var(--signal)]"><FileText size={24} /></div>
           <div className="min-w-0 flex-1">
             <p className="truncate font-medium text-[var(--fg)]">{result.name}</p>
             <p className="text-sm text-[var(--fg-muted)]">
